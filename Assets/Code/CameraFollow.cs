@@ -15,17 +15,9 @@ public class CameraFollow : MonoBehaviour
         if (player == null) return;
 
         // ตำแหน่งเป้าหมายของกล้อง
-        Vector3 targetPosition = new Vector3(
-            player.position.x + offset.x,
-            offset.y,
-            offset.z
-        );
+        Vector3 targetPosition = new Vector3(player.position.x + offset.x, offset.y, offset.z);
 
         // เคลื่อนกล้องอย่างนุ่มนวล
-        transform.position = Vector3.Lerp(
-            transform.position,
-            targetPosition,
-            smoothSpeed * Time.deltaTime
-        );
+        transform.position = Vector3.Lerp(transform.position, targetPosition, smoothSpeed * Time.deltaTime);
     }
 }

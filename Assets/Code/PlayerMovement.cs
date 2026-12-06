@@ -52,11 +52,7 @@ public class PlayerMovement : MonoBehaviour
         Quaternion startRotation = transform.rotation;
 
         // จุดหมุนขอบล่างตามทิศทางที่เดิน (World Space)
-        Vector3 worldPivot = startPosition + new Vector3(
-            direction * boxSize * 0.5f,
-            -boxSize * 0.5f,
-            0f
-        );
+        Vector3 worldPivot = startPosition + new Vector3(direction * boxSize * 0.5f, -boxSize * 0.5f, 0f);
 
         float elapsed = 0f;
         float totalAngle = -90f * direction;
@@ -67,10 +63,7 @@ public class PlayerMovement : MonoBehaviour
             float t = Mathf.Clamp01(elapsed / stepDuration);
             float smoothT = Mathf.SmoothStep(0f, 1f, t);
 
-            Quaternion stepRotation = Quaternion.AngleAxis(
-                totalAngle * smoothT,
-                Vector3.forward
-            );
+            Quaternion stepRotation = Quaternion.AngleAxis(totalAngle * smoothT, Vector3.forward);
 
             transform.rotation = stepRotation * startRotation;
             transform.position = worldPivot + stepRotation * (startPosition - worldPivot);
@@ -85,10 +78,6 @@ public class PlayerMovement : MonoBehaviour
 
         // ปรับพิกัด X และ Y ให้ลงล็อกพอดี ป้องกันค่าคลาดเคลื่อนสะสม
         float snapUnit = boxSize * 0.5f;
-        transform.position = new Vector3(
-            Mathf.Round(transform.position.x / snapUnit) * snapUnit,
-            boxSize * 0.5f,
-            0f
-        );
+        transform.position = new Vector3(Mathf.Round(transform.position.x / snapUnit) * snapUnit, boxSize * 0.5f, 0f);
     }
 }
