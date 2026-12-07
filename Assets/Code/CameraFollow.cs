@@ -4,20 +4,38 @@ using UnityEngine;
 public class CameraFollow : MonoBehaviour
 {
     public Transform player;
-
     public float smoothSpeed = 5f;
 
-    // ระยะห่างระหว่างกล้องกับผู้เล่น
+    [Header("Normal Camera")]
     public Vector3 offset = new Vector3(0f, 3f, -10f);
+
+    [Header("Dialogue Camera")]
+    public float dialogueY = 1.1f;
+
+    private bool isDialogueActive = false;
 
     void LateUpdate()
     {
-        if (player == null) return;
+        if (player == null)
+            return;
 
-        // ตำแหน่งเป้าหมายของกล้อง
-        Vector3 targetPosition = new Vector3(player.position.x + offset.x, offset.y, offset.z);
+        float targetY = isDialogueActive ? dialogueY : offset.y;
 
-        // เคลื่อนกล้องอย่างนุ่มนวล
-        transform.position = Vector3.Lerp(transform.position, targetPosition, smoothSpeed * Time.deltaTime);
+        Vector3 targetPosition = new Vector3(
+            player.position.x + offset.x,
+            targetY,
+            offset.z
+        );
+
+        transform.position = Vector3.Lerp(
+            transform.position,
+            targetPosition,
+            smoothSpeed * Time.deltaTime
+        );
+    }
+
+    public void SetDialogueCamera(bool active)
+    {
+        isDialogueActive = active;
     }
 }
