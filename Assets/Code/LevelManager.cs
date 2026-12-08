@@ -12,6 +12,8 @@ public class LevelManager : MonoBehaviour
 
     private bool isChangingLevel = false;
 
+    public string CurrentLevel { get; private set; }
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -23,27 +25,33 @@ public class LevelManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-        // กำหนดลำดับด่าน
         levelQueue.Enqueue("Level 1");
         levelQueue.Enqueue("Level 2");
         levelQueue.Enqueue("Level 3");
 
-        // นำ Scene ปัจจุบันออกจาก Queue
-        string currentLevel =
-            SceneManager.GetActiveScene().name;
+        CurrentLevel = SceneManager.GetActiveScene().name;
 
         if (levelQueue.Count > 0 &&
-            levelQueue.Peek() == currentLevel)
+            levelQueue.Peek() == CurrentLevel)
         {
             levelQueue.Dequeue();
         }
-        else
-        {
-            Debug.LogWarning(
-                "Current Scene is not the first Level in Queue: "
-                + currentLevel
-            );
-        }
+    }
+
+    // บันทึกว่าผ่านด่านแล้ว
+    public void CompleteCurrentLevel()
+    {
+        PlayerPrefs.SetInt(CurrentLevel + "_Cleared", 1);
+        PlayerPrefs.Save();
+
+        Debug.Log(CurrentLevel + " Completed!");
+    }
+
+    // ตรวจสอบว่าเคยผ่านด่านหรือยัง
+    public bool IsLevelCleared(string levelName)
+    {
+        return PlayerPrefs.GetInt(
+            levelName + "_Cleared", 0) == 1;
     }
 
     public void NextLevel()
@@ -79,6 +87,7 @@ public class LevelManager : MonoBehaviour
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         isChangingLevel = false;
+        CurrentLevel = scene.name;
 
         Debug.Log("Current Level: " + scene.name);
     }

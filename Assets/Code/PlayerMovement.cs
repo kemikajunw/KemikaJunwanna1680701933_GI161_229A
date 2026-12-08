@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
@@ -13,13 +12,45 @@ public class PlayerMovement : MonoBehaviour
     public LayerMask obstacleLayers = ~0;
 
     private bool isMoving = false;
+    private bool isFalling = false; // เช็กว่ากำลังร่วงลงพื้นอยู่หรือไม่
     private bool isInteracting = false;
     private int moveDirection = 0;
+    private Rigidbody rb;
 
-    public bool IsMoving => isMoving;
+    public bool IsMoving => isMoving || isFalling;
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+        if (rb != null) rb.isKinematic = true;
+    }
 
     void Update()
     {
+        // เช็กว่ากำลังร่วงลงพื้นอยู่ไหม
+        if (isFalling)
+        {
+            // ยิง Raycast ลงพื้นเช็กว่าเท้าแตะพื้นหรือยัง
+            if (Physics.Raycast(transform.position, Vector3.down, (boxSize * 0.5f) + 0.05f))
+            {
+                isFalling = false;
+                if (rb != null)
+                {
+                    rb.linearVelocity = Vector3.zero;
+                    rb.isKinematic = true; // กลับมาล็อกฟิสิกส์เมื่อถึงพื้น
+                }
+
+                // จัดตำแหน่งแกน X และ Y ให้ลงล็อกตารางพอดี
+                float snapUnit = boxSize * 0.5f;
+                transform.position = new Vector3(
+                    Mathf.Round(transform.position.x / snapUnit) * snapUnit,
+                    transform.position.y,
+                    0f
+                );
+            }
+            return; // ห้ามกดเดินกลางอากาศตอนกำลังร่วง
+        }
+
         if (Keyboard.current == null)
             return;
 
@@ -45,22 +76,13 @@ public class PlayerMovement : MonoBehaviour
     public void SetInteracting(bool value)
     {
         isInteracting = value;
-
-        if (value)
-            moveDirection = 0;
+        if (value) moveDirection = 0;
     }
 
-    // ตรวจสอบ Object ด้านหน้า
     bool CanRoll(int direction)
     {
-        Vector3 halfExtents = new Vector3(
-            boxSize * 0.45f,
-            boxSize * 0.45f,
-            boxSize * 0.45f
-        );
-
-        Vector3 directionVector =
-            Vector3.right * direction;
+        Vector3 halfExtents = new Vector3(boxSize * 0.45f, boxSize * 0.45f, boxSize * 0.45f);
+        Vector3 directionVector = Vector3.right * direction;
 
         bool blocked = Physics.BoxCast(
             transform.position,
@@ -75,32 +97,13 @@ public class PlayerMovement : MonoBehaviour
 
         if (blocked)
         {
-            string objectName =
-                hit.collider.gameObject.name;
-
-            Debug.Log("Found Object: " + objectName);
-
-            // ตรวจสอบว่าเป็นประตูหรือไม่
             PuzzleDoor door = hit.collider.GetComponent<PuzzleDoor>();
-
-            if (door == null)
-            {
-                door = hit.collider.GetComponentInParent<PuzzleDoor>();
-            }
+            if (door == null) door = hit.collider.GetComponentInParent<PuzzleDoor>();
 
             if (door != null)
             {
-                if (!door.IsUnlocked)
-                {
-                    Debug.Log("Door is Locked!");
-                    return false;
-                }
-
-                Debug.Log("Door is Unlocked!");
-                return true;
+                return door.IsUnlocked;
             }
-
-            // Object อื่นที่อยู่ใน Obstacle Layers
             return false;
         }
 
@@ -111,20 +114,27 @@ public class PlayerMovement : MonoBehaviour
     {
         isMoving = true;
 
-        while (moveDirection != 0 && !isInteracting)
+        while (moveDirection != 0 && !isInteracting && !isFalling)
         {
             int currentDirection = moveDirection;
 
-            // ตรวจสอบก่อนกลิ้ง
             if (!CanRoll(currentDirection))
             {
                 moveDirection = 0;
                 break;
             }
 
-            yield return StartCoroutine(
-                RollStep(currentDirection)
-            );
+            yield return StartCoroutine(RollStep(currentDirection));
+
+            // หลังกลิ้งจบ 1 ก้าว เช็กว่าข้างใต้มีพื้นรองรับหรือไม่
+            bool hasGround = Physics.Raycast(transform.position, Vector3.down, (boxSize * 0.5f) + 0.1f);
+            if (!hasGround)
+            {
+                // ไม่มีพื้นข้างใต้! ปลดล็อก Kinematic ให้แรงโน้มถ่วงดึงร่วงลงมา
+                isFalling = true;
+                if (rb != null) rb.isKinematic = false;
+                break;
+            }
         }
 
         isMoving = false;
@@ -135,12 +145,7 @@ public class PlayerMovement : MonoBehaviour
         Vector3 startPosition = transform.position;
         Quaternion startRotation = transform.rotation;
 
-        Vector3 worldPivot = startPosition +
-            new Vector3(
-                direction * boxSize * 0.5f,
-                -boxSize * 0.5f,
-                0f
-            );
+        Vector3 worldPivot = startPosition + new Vector3(direction * boxSize * 0.5f, -boxSize * 0.5f, 0f);
 
         float elapsed = 0f;
         float totalAngle = -90f * direction;
@@ -148,50 +153,47 @@ public class PlayerMovement : MonoBehaviour
         while (elapsed < stepDuration)
         {
             elapsed += Time.deltaTime;
-
-            float t = Mathf.Clamp01(
-                elapsed / stepDuration
-            );
-
+            float t = Mathf.Clamp01(elapsed / stepDuration);
             float smoothT = Mathf.SmoothStep(0f, 1f, t);
 
-            Quaternion stepRotation =
-                Quaternion.AngleAxis(
-                    totalAngle * smoothT,
-                    Vector3.forward
-                );
-
-            transform.rotation =
-                stepRotation * startRotation;
-
-            transform.position =
-                worldPivot +
-                stepRotation * (startPosition - worldPivot);
+            Quaternion stepRotation = Quaternion.AngleAxis(totalAngle * smoothT, Vector3.forward);
+            transform.rotation = stepRotation * startRotation;
+            transform.position = worldPivot + stepRotation * (startPosition - worldPivot);
 
             yield return null;
         }
 
-        Quaternion deltaRotation =
-            Quaternion.AngleAxis(
-                totalAngle,
-                Vector3.forward
-            );
-
-        transform.rotation =
-            deltaRotation * startRotation;
-
-        transform.position =
-            worldPivot +
-            deltaRotation * (startPosition - worldPivot);
+        Quaternion deltaRotation = Quaternion.AngleAxis(totalAngle, Vector3.forward);
+        transform.rotation = deltaRotation * startRotation;
+        transform.position = worldPivot + deltaRotation * (startPosition - worldPivot);
 
         float snapUnit = boxSize * 0.5f;
-
         transform.position = new Vector3(
-            Mathf.Round(
-                transform.position.x / snapUnit
-            ) * snapUnit,
-            boxSize * 0.5f,
+            Mathf.Round(transform.position.x / snapUnit) * snapUnit,
+            transform.position.y,
             0f
         );
+    }
+
+    public void TeleportTo(Vector3 newPosition)
+    {
+        StopAllCoroutines();
+        isMoving = false;
+        isFalling = false;
+        moveDirection = 0;
+
+        if (rb != null)
+        {
+            rb.isKinematic = true;
+        }
+
+        Vector3 euler = transform.eulerAngles;
+        transform.eulerAngles = new Vector3(
+            Mathf.Round(euler.x / 90f) * 90f,
+            Mathf.Round(euler.y / 90f) * 90f,
+            Mathf.Round(euler.z / 90f) * 90f
+        );
+
+        transform.position = newPosition;
     }
 }

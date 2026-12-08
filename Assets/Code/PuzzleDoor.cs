@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class PuzzleDoor : MonoBehaviour
@@ -6,13 +5,28 @@ public class PuzzleDoor : MonoBehaviour
     [Header("Level Settings")]
     public LevelManager levelManager;
 
+    private GameObject winPanel; // ไม่ต้องลากใน Inspector แล้ว
     private bool isUnlocked = false;
     private bool isPlayerInside = false;
-    private bool isLoadingLevel = false;
+    private bool hasWon = false;
 
     public bool IsUnlocked => isUnlocked;
 
-    // เรียกเมื่อ Puzzle สำเร็จ
+    void Start()
+    {
+        // ค้นหา Canvas แล้วหาลูกที่ชื่อ "WinPanel" อัตโนมัติ (หาเจอแม้จะซ่อน/ปิดอยู่)
+        Canvas canvas = FindFirstObjectByType<Canvas>();
+        if (canvas != null)
+        {
+            Transform winTransform = canvas.transform.Find("WinPanel");
+            if (winTransform != null)
+            {
+                winPanel = winTransform.gameObject;
+                winPanel.SetActive(false); // มั่นใจว่าซ่อนไว้ตอนเริ่มเกม
+            }
+        }
+    }
+
     public void UnlockDoor()
     {
         if (isUnlocked)
@@ -20,37 +34,22 @@ public class PuzzleDoor : MonoBehaviour
 
         isUnlocked = true;
 
-        Debug.Log("Puzzle Solved! Door Unlocked!");
-
         if (isPlayerInside)
         {
-            GoToNextLevel();
+            ShowWinUI();
         }
     }
 
-    // ตรวจจับผู้เล่นเข้าประตู
     private void OnTriggerEnter(Collider other)
     {
-        Debug.Log("Trigger detected: " + other.name);
-
         if (!other.CompareTag("Player"))
-        {
-            Debug.Log("Object is not Player!");
             return;
-        }
-
-        Debug.Log("Player entered Door!");
-        Debug.Log("Door unlocked status: " + isUnlocked);
 
         isPlayerInside = true;
 
         if (isUnlocked)
         {
-            GoToNextLevel();
-        }
-        else
-        {
-            Debug.Log("Door is Locked!");
+            ShowWinUI();
         }
     }
 
@@ -62,24 +61,29 @@ public class PuzzleDoor : MonoBehaviour
         }
     }
 
-    private void GoToNextLevel()
+    private void ShowWinUI()
     {
-        Debug.Log("GoToNextLevel called!");
-
-        if (isLoadingLevel)
+        if (hasWon)
             return;
+
+        hasWon = true;
 
         if (levelManager == null)
             levelManager = LevelManager.Instance;
 
-        if (levelManager == null)
+        if (levelManager != null)
         {
-            Debug.LogError("LevelManager is missing!");
-            return;
+            levelManager.CompleteCurrentLevel();
         }
 
-        isLoadingLevel = true;
-
-        levelManager.NextLevel();
+        if (winPanel != null)
+        {
+            winPanel.SetActive(true);
+            Time.timeScale = 0f;
+        }
+        else
+        {
+            Debug.LogError("หาหน้าต่างชื่อ WinPanel ใน Canvas ไม่เจอ! เช็กตัวสะกดใน Hierarchy");
+        }
     }
 }
