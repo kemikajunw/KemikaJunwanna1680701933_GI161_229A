@@ -8,7 +8,7 @@ public class Teleporter : MonoBehaviour
     {
         { "TeleA", "TeleB" },
         { "TeleB", "TeleA" },
-        { "TeleC", "TeleD" },
+        { "TeleC", "TeleA" },
         { "TeleD", "TeleC" }
     };
 
@@ -67,7 +67,7 @@ public class Teleporter : MonoBehaviour
             targetY = hit.point.y + (playerMovement.boxSize * 0.5f);
         }
 
-        Vector3 finalPos = new Vector3(exitPos.x, targetY, 0f);
+        Vector3 finalPos = new Vector3(exitPos.x, targetY, destination.position.z);
 
         // 3. สั่งวาร์ป
         playerMovement.TeleportTo(finalPos);

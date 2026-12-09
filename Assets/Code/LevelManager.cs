@@ -31,11 +31,18 @@ public class LevelManager : MonoBehaviour
 
         CurrentLevel = SceneManager.GetActiveScene().name;
 
-        if (levelQueue.Count > 0 &&
-            levelQueue.Peek() == CurrentLevel)
+        // ล้างคิวด่านก่อนหน้าออกจนกว่าหัวแถว (Peek) จะตรงกับด่านปัจจุบัน
+        while (levelQueue.Count > 0 && levelQueue.Peek() != CurrentLevel)
         {
             levelQueue.Dequeue();
         }
+
+        // เอาชื่อด่านปัจจุบันออกจากหัวแถว เพื่อให้คิวถัดไปคือด่านหน้าเสมอ
+        if (levelQueue.Count > 0 && levelQueue.Peek() == CurrentLevel)
+        {
+            levelQueue.Dequeue();
+        }
+
     }
 
     // บันทึกว่าผ่านด่านแล้ว
@@ -89,6 +96,22 @@ public class LevelManager : MonoBehaviour
         isChangingLevel = false;
         CurrentLevel = scene.name;
 
+        // รีเซ็ตและจัดเรียงคิวใหม่ทุกครั้งที่เข้าด่าน (ป้องกันคิวหมดเวลาเล่นซ้ำหรือย้อนกลับไปเลือกด่านใหม่)
+        levelQueue.Clear();
+        levelQueue.Enqueue("Level 1");
+        levelQueue.Enqueue("Level 2");
+        levelQueue.Enqueue("Level 3");
+
+        while (levelQueue.Count > 0 && levelQueue.Peek() != CurrentLevel)
+        {
+            levelQueue.Dequeue();
+        }
+        if (levelQueue.Count > 0 && levelQueue.Peek() == CurrentLevel)
+        {
+            levelQueue.Dequeue();
+        }
+
         Debug.Log("Current Level: " + scene.name);
     }
+
 }

@@ -13,11 +13,14 @@ MonoBehaviour:
   m_Name: Node 1
   m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
   npcName: Cone
-  dialogueText: '"Hello! Can you help me?"'
+  dialogueText: '"Did you bring my key with you"'
   nextNode: {fileID: 0}
   choices:
-  - choiceText: Yes
+  - choiceText: Here.
     nextNode: {fileID: 11400000, guid: dc8ccc9c9a3765c469e773c9825df187, type: 2}
-  - choiceText: No
+    requireQuestItem: 1
+  - choiceText: No.
     nextNode: {fileID: 11400000, guid: 21bd8f1fea85b7c46ab8d43cd7df64d1, type: 2}
+    requireQuestItem: 0
   isEndNode: 0
+  actionID: 

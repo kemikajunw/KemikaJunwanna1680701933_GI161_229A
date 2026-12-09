@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -128,6 +127,10 @@ public class DialogueUI : MonoBehaviour
             DialogueChoice choice = node.choices[i];
 
             if (choice == null)
+                continue;
+
+            // ถ้าตัวเลือกนี้ต้องใช้ของ แต่ผู้เล่นยังไม่มีของ -> ข้ามไม่สร้างปุ่มนี้
+            if (choice.requireQuestItem && !DialogueManager.hasQuestItem)
                 continue;
 
             if (choice.nextNode == null)

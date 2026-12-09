@@ -4,6 +4,7 @@ using UnityEngine;
 public class DialogueManager : MonoBehaviour
 {
     public static DialogueManager Instance;
+    public static bool hasQuestItem = false;
 
     [Header("Dialogue UI")]
     public DialogueUI dialogueUI;
@@ -83,28 +84,23 @@ public class DialogueManager : MonoBehaviour
         switch (actionID)
         {
             case "OpenDoor":
-
+            case "GiveItemAndOpenDoor": // <--- เพิ่มคำสั่งมอบของแล้วเปิดประตู
+                hasQuestItem = false;   // หักของออก (มอบให้ NPC แล้ว)
                 if (doorController != null)
                 {
                     doorController.OpenDoor();
                 }
                 else
                 {
-                    Debug.LogError(
-                        "DoorController is missing!"
-                    );
+                    Debug.LogError("DoorController is missing!");
                 }
-
                 break;
 
             default:
-
-                Debug.LogWarning(
-                    "Unknown Action ID: " + actionID
-                );
-
+                Debug.LogWarning("Unknown Action ID: " + actionID);
                 break;
         }
+
     }
 
     public void Advance()

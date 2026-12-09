@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Node 2
   m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
   npcName: Cone
-  dialogueText: '"Thank you for helping me!"'
+  dialogueText: '"YAY! I opened the door now! Thank you for finding it for me!"'
   nextNode: {fileID: 0}
   choices: []
   isEndNode: 1

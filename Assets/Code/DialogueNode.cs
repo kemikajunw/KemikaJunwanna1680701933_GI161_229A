@@ -6,7 +6,9 @@ public class DialogueChoice
 {
     public string choiceText;
     public DialogueNode nextNode;
+    public bool requireQuestItem; // เพิ่มบรรทัดนี้! (ติ๊กถูกถ้าตัวเลือกนี้ต้องใช้ของ)
 }
+
 
 [CreateAssetMenu(
     fileName = "NewDialogueNode",

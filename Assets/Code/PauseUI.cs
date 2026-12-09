@@ -38,9 +38,14 @@ public class PauseUI : MonoBehaviour
                 case "Select":
                     btn.onClick.AddListener(() => LoadScene("Level Menu"));
                     break;
-                case "NextLevel":   // ปุ่มไปด่านถัดไป (ชื่อปุ่มใน Hierarchy ต้องชื่อนี้)
-                    btn.onClick.AddListener(() => LoadScene(nextLevelScene));
+                case "NextLevel":
+                    btn.onClick.AddListener(() => {
+                        Time.timeScale = 1f;
+                        if (LevelManager.Instance != null){LevelManager.Instance.NextLevel(); // ดึงด่านถัดไปจาก Queue จริงๆ!
+                        }
+                    });
                     break;
+
                 case "Quit":
                     btn.onClick.AddListener(QuitGame);
                     break;

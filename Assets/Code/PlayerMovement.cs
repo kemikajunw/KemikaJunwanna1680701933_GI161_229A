@@ -45,7 +45,7 @@ public class PlayerMovement : MonoBehaviour
                 transform.position = new Vector3(
                     Mathf.Round(transform.position.x / snapUnit) * snapUnit,
                     transform.position.y,
-                    0f
+                    transform.position.z
                 );
             }
             return; // ห้ามกดเดินกลางอากาศตอนกำลังร่วง
@@ -171,7 +171,7 @@ public class PlayerMovement : MonoBehaviour
         transform.position = new Vector3(
             Mathf.Round(transform.position.x / snapUnit) * snapUnit,
             transform.position.y,
-            0f
+            transform.position.z
         );
     }
 

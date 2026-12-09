@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf865acbc4c11ee44b8bd59abbff119b, type: 3}
   m_Name: NewDialogueTree
   m_EditorClassIdentifier: Assembly-CSharp::DialogueTree
-  rootNode: {fileID: 11400000, guid: 265b671d12f5be3408944bfb9009f069, type: 2}
+  rootNode: {fileID: 11400000, guid: 9f16aadf4c19d1b49b9537033ee92aaf, type: 2}

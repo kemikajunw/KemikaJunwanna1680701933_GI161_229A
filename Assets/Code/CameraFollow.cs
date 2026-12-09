@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class CameraFollow : MonoBehaviour
@@ -19,7 +18,10 @@ public class CameraFollow : MonoBehaviour
         if (player == null)
             return;
 
-        float targetY = isDialogueActive ? dialogueY : offset.y;
+        // บวกความสูงปัจจุบันของตัวละคร (player.position.y) เข้าไปทั้งตอนเดินปกติและตอนคุย
+        float targetY = isDialogueActive
+            ? (player.position.y + dialogueY)
+            : (player.position.y + offset.y);
 
         Vector3 targetPosition = new Vector3(
             player.position.x + offset.x,
