@@ -12,7 +12,7 @@ public class PlayerMovement : MonoBehaviour
     public LayerMask obstacleLayers = ~0;
 
     private bool isMoving = false;
-    private bool isFalling = false; // เช็กว่ากำลังร่วงลงพื้นอยู่หรือไม่
+    private bool isFalling = false;
     private bool isInteracting = false;
     private int moveDirection = 0;
     private Rigidbody rb;
@@ -27,20 +27,21 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        // เช็กว่ากำลังร่วงลงพื้นอยู่ไหม
         if (isFalling)
         {
-            // ยิง Raycast ลงพื้นเช็กว่าเท้าแตะพื้นหรือยัง
-            if (Physics.Raycast(transform.position, Vector3.down, (boxSize * 0.5f) + 0.05f))
+            // ยิงเช็กพื้นโดยเมิน Trigger ล่องหนทั้งหมด
+            if (Physics.Raycast(transform.position, Vector3.down, (boxSize * 0.5f) + 0.05f, obstacleLayers, QueryTriggerInteraction.Ignore))
             {
                 isFalling = false;
                 if (rb != null)
                 {
-                    rb.linearVelocity = Vector3.zero;
-                    rb.isKinematic = true; // กลับมาล็อกฟิสิกส์เมื่อถึงพื้น
+                    if (!rb.isKinematic)
+                    {
+                        rb.linearVelocity = Vector3.zero;
+                    }
+                    rb.isKinematic = true;
                 }
 
-                // จัดตำแหน่งแกน X และ Y ให้ลงล็อกตารางพอดี
                 float snapUnit = boxSize * 0.5f;
                 transform.position = new Vector3(
                     Mathf.Round(transform.position.x / snapUnit) * snapUnit,
@@ -48,7 +49,7 @@ public class PlayerMovement : MonoBehaviour
                     transform.position.z
                 );
             }
-            return; // ห้ามกดเดินกลางอากาศตอนกำลังร่วง
+            return;
         }
 
         if (Keyboard.current == null)
@@ -126,11 +127,10 @@ public class PlayerMovement : MonoBehaviour
 
             yield return StartCoroutine(RollStep(currentDirection));
 
-            // หลังกลิ้งจบ 1 ก้าว เช็กว่าข้างใต้มีพื้นรองรับหรือไม่
-            bool hasGround = Physics.Raycast(transform.position, Vector3.down, (boxSize * 0.5f) + 0.1f);
+            // เช็กพื้นโดยเมิน Trigger ล่องหนทั้งหมด
+            bool hasGround = Physics.Raycast(transform.position, Vector3.down, (boxSize * 0.5f) + 0.1f, obstacleLayers, QueryTriggerInteraction.Ignore);
             if (!hasGround)
             {
-                // ไม่มีพื้นข้างใต้! ปลดล็อก Kinematic ให้แรงโน้มถ่วงดึงร่วงลงมา
                 isFalling = true;
                 if (rb != null) rb.isKinematic = false;
                 break;
@@ -179,13 +179,8 @@ public class PlayerMovement : MonoBehaviour
     {
         StopAllCoroutines();
         isMoving = false;
-        isFalling = false;
+        isInteracting = false;
         moveDirection = 0;
-
-        if (rb != null)
-        {
-            rb.isKinematic = true;
-        }
 
         Vector3 euler = transform.eulerAngles;
         transform.eulerAngles = new Vector3(
@@ -194,6 +189,28 @@ public class PlayerMovement : MonoBehaviour
             Mathf.Round(euler.z / 90f) * 90f
         );
 
+        float snapUnit = boxSize * 0.5f;
+        newPosition.x = Mathf.Round(newPosition.x / snapUnit) * snapUnit;
         transform.position = newPosition;
+
+        // เช็กพื้นใต้จุดวาร์ปโดยเมิน Trigger ล่องหน
+        bool hasGround = Physics.Raycast(transform.position, Vector3.down, (boxSize * 0.5f) + 0.1f, obstacleLayers, QueryTriggerInteraction.Ignore);
+        if (!hasGround)
+        {
+            isFalling = true;
+            if (rb != null) rb.isKinematic = false;
+        }
+        else
+        {
+            isFalling = false;
+            if (rb != null)
+            {
+                if (!rb.isKinematic)
+                {
+                    rb.linearVelocity = Vector3.zero;
+                }
+                rb.isKinematic = true;
+            }
+        }
     }
 }

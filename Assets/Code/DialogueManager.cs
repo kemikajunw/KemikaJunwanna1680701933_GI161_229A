@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class DialogueManager : MonoBehaviour
@@ -29,6 +28,16 @@ public class DialogueManager : MonoBehaviour
         }
 
         Instance = this;
+
+        // ค้นหาตัวประกอบในฉากอัตโนมัติ เผื่อค่าใน Inspector หลุดตอนข้ามฉาก
+        if (doorController == null)
+            doorController = FindFirstObjectByType<DoorController>();
+
+        if (dialogueUI == null)
+            dialogueUI = FindFirstObjectByType<DialogueUI>();
+
+        if (cameraFollow == null)
+            cameraFollow = FindFirstObjectByType<CameraFollow>();
     }
 
     public void StartDialogue(
@@ -84,8 +93,15 @@ public class DialogueManager : MonoBehaviour
         switch (actionID)
         {
             case "OpenDoor":
-            case "GiveItemAndOpenDoor": // <--- เพิ่มคำสั่งมอบของแล้วเปิดประตู
-                hasQuestItem = false;   // หักของออก (มอบให้ NPC แล้ว)
+            case "GiveItemAndOpenDoor":
+                hasQuestItem = false;
+
+                // ถ้า Reference หลุด ให้ค้นหา DoorController ในฉากทันทีก่อนสั่งเปิดประตู
+                if (doorController == null)
+                {
+                    doorController = FindFirstObjectByType<DoorController>();
+                }
+
                 if (doorController != null)
                 {
                     doorController.OpenDoor();
@@ -100,7 +116,6 @@ public class DialogueManager : MonoBehaviour
                 Debug.LogWarning("Unknown Action ID: " + actionID);
                 break;
         }
-
     }
 
     public void Advance()

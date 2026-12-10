@@ -7,9 +7,13 @@ public class Teleporter : MonoBehaviour
     private static Dictionary<string, string> warpPairs = new Dictionary<string, string>()
     {
         { "TeleA", "TeleB" },
-        { "TeleB", "TeleA" },
-        { "TeleC", "TeleA" },
-        { "TeleD", "TeleC" }
+        { "TeleC", "TeleD" },
+        { "TeleE", "TeleF" },
+        { "TeleG", "TeleH" },
+        { "TeleBA", "TeleA" },
+        { "TeleCD", "TeleD" },
+        { "TeleCCD", "TeleD" },
+        { "TeleFE", "TeleE" }
     };
 
     [Header("Settings")]
@@ -59,11 +63,11 @@ public class Teleporter : MonoBehaviour
         // 1. คำนวณจุดโผล่ตามทิศที่โมเดลหัน
         Vector3 exitPos = destination.position + (destination.right * exitDistance);
 
-        // 2. ยิง Raycast จากด้านบนลงพื้น เพื่อหาความสูงของผิวพื้นชั้นนั้นจริงๆ
+        // 2. ใช้ BoxCast เช็กพื้นให้เต็มขนาดตัวละคร (ป้องกันการโผล่หมิ่นขอบแท่นแล้วค้าง)
         float targetY = destination.position.y;
-        if (Physics.Raycast(exitPos + Vector3.up * 2f, Vector3.down, out RaycastHit hit, 10f))
+        Vector3 halfExtents = Vector3.one * (playerMovement.boxSize * 0.45f);
+        if (Physics.BoxCast(exitPos + Vector3.up * 2f, halfExtents, Vector3.down, out RaycastHit hit, Quaternion.identity, 10f))
         {
-            // hit.point.y คือผิวหน้าของพื้น + ครึ่งหนึ่งของความสูงตัวละคร (boxSize * 0.5f = 0.5f)
             targetY = hit.point.y + (playerMovement.boxSize * 0.5f);
         }
 
